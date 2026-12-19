@@ -158,7 +158,7 @@ public class TestIntrospection {
     }
 
     @Test
-    public void testDryRun() {
+    public void testVoidRun() {
         final var className = "cli.SampleVoidRunCommand";
         try {
             new EntryPoint().executeEntryPoint(
