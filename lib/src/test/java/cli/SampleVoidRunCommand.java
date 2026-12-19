@@ -7,10 +7,10 @@ import cli.annotations.Run;
 import java.nio.file.Path;
 
 @Command(
-    command="test-dry-run",
-    description="test dry run"
+    command="void-run",
+    description="test void run"
 )
-public class SampleDryRunCommand {
+public class SampleVoidRunCommand {
 
     @Parameter(
         description = "If set, it will just simulate the run and report what would have been the results.",
@@ -19,9 +19,8 @@ public class SampleDryRunCommand {
     private boolean dryRun = false;
 
     @Run
-    public int someMethod(Path cwd) {
+    public void run(Path cwd) {
         System.out.println(cwd);
         System.out.println(dryRun);
-        return 0;
     }
 }

@@ -159,15 +159,19 @@ public class TestIntrospection {
 
     @Test
     public void testDryRun() {
+        final var className = "cli.SampleVoidRunCommand";
         try {
-            var result = new EntryPoint().executeEntryPoint(
-                "cli.SampleDryRunCommand",
+            new EntryPoint().executeEntryPoint(
+                className,
                 Paths.get(""),
                 "--dry-run"
             );
-            assertEquals(0, result);
-        } catch (Exception e) {
-            fail(e);
+            fail("Should have thrown an exception");
+        } catch (CmdException e) {
+            assertEquals(
+                String.format(Introspection.CANNOT_FIND_ENTRYPOINT_METHOD, className),
+                e.getMessage()
+            );
         }
     }
 }

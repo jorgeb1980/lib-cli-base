@@ -11,6 +11,8 @@ import java.util.NoSuchElementException;
 
 public class Introspection {
 
+    final static String CANNOT_FIND_ENTRYPOINT_METHOD =
+        "Cannot find an annotated entrypoint returning an `int` value in class %s";
     private final String commandClassName;
     private Class<?> commandClass;
     private Object command;
@@ -94,6 +96,8 @@ public class Introspection {
                 // Validate that the method returns void if the class is a background app
                 if (isBackgroundApp(commandClass) && m.getReturnType() != void.class)
                     throw new CmdException("The method annotated as 'Run' must return void if the command is intended to run in the background");
+                if (!isBackgroundApp(commandClass) && m.getReturnType() != int.class)
+                    throw new CmdException(String.format(CANNOT_FIND_ENTRYPOINT_METHOD, commandClassName));
                 if (m.getParameters().length != 1 || m.getParameters()[0].getType() != Path.class)
                     throw new CmdException("The method annotated as 'Run' must have exactly one argument of the class 'Path'");
                 else method = m;
