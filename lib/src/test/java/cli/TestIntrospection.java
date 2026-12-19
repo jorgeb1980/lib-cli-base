@@ -156,4 +156,18 @@ public class TestIntrospection {
             );
         });
     }
+
+    @Test
+    public void testDryRun() {
+        try {
+            var result = new EntryPoint().executeEntryPoint(
+                "cli.SampleDryRunCommand",
+                Paths.get(""),
+                "--dry-run"
+            );
+            assertEquals(0, result);
+        } catch (Exception e) {
+            fail(e);
+        }
+    }
 }
