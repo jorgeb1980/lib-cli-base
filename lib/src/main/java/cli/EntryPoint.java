@@ -19,10 +19,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.Properties;
+import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
@@ -34,6 +31,10 @@ import static java.nio.charset.StandardCharsets.UTF_8;
  * Common launcher for all the commands. 
  */
 class EntryPoint {
+
+
+	final static String PARAMETERS_SHOULD_NOT_BE_PRIMITIVE =
+		"The following annotated parameters of class %s should not be primitive: %s";
 
 	// Logger
 	private final static Logger logger = Logger.getLogger(EntryPoint.class.getName());
@@ -202,12 +203,26 @@ class EntryPoint {
 	
 	// This method applies every argument in the command line to the command object
 	private void applyArguments(Object command, CommandLine commandLine) 
-			throws IllegalAccessException, InvocationTargetException, ParseException {
+			throws IllegalAccessException, InvocationTargetException, ParseException, CmdException {
 		// Map the setter methods to commandLine option names
 		var methods = command.getClass().getMethods();
 		var fields = command.getClass().getDeclaredFields();
 		var methodsMap = new HashMap<String, Method>();
 		Method optionalArgsMethod = null;
+		var primitiveFields = new LinkedList<String>();
+		// first pass: comprehensive validation of  all fields
+		for (var field: fields) {
+			if (field.isAnnotationPresent(Parameter.class) && field.getType().isPrimitive()) primitiveFields.add(field.getName());
+		}
+		if (!primitiveFields.isEmpty()) {
+			throw new CmdException(
+				String.format(
+					PARAMETERS_SHOULD_NOT_BE_PRIMITIVE, command.getClass().getCanonicalName(),
+					primitiveFields
+				)
+			);
+		}
+		// second pass: actual execution of assignments
 		for (var field: fields) {
 			var method = lookForSetter(field, methods);
 			if (field.isAnnotationPresent(Parameter.class)) {

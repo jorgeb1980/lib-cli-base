@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Method;
 import java.nio.file.Paths;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -170,6 +171,24 @@ public class TestIntrospection {
         } catch (CmdException e) {
             assertEquals(
                 String.format(Introspection.CANNOT_FIND_ENTRYPOINT_METHOD, className),
+                e.getMessage()
+            );
+        }
+    }
+
+    @Test
+    public void testPrimitiveParameterRun() {
+        final var className = "cli.SamplePrimitiveParameterCommand";
+        try {
+            new EntryPoint().executeEntryPoint(
+                className,
+                Paths.get(""),
+                "--dry-run"
+            );
+            fail("Should have thrown an exception");
+        } catch (CmdException e) {
+            assertEquals(
+                String.format(EntryPoint.PARAMETERS_SHOULD_NOT_BE_PRIMITIVE, className, List.of("dryRun")),
                 e.getMessage()
             );
         }
